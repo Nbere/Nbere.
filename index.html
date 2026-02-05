@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uñas Garcia - Citas</title>
+    <style>
+        :root { --rosa: #F27EB4; --azul: #25B8D9; --dorado: #F2BD1D; }
+        body { font-family: 'Segoe UI', sans-serif; background: #fdfdfd; display: flex; justify-content: center; padding: 20px; }
+        .card { background: white; max-width: 450px; width: 100%; border-radius: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border: 4px solid var(--dorado); overflow: hidden; text-align: center; }
+        .header { background: var(--rosa); padding: 40px 20px; color: white; position: relative; }
+        .logo { width: 110px; height: 110px; border-radius: 50%; border: 4px solid white; position: absolute; bottom: -55px; left: 50%; transform: translateX(-50%); background: white; object-fit: cover; }
+        .content { padding: 70px 25px 30px; }
+        .info-box { background: #f0fbfc; padding: 15px; border-radius: 12px; border-left: 5px solid var(--azul); text-align: left; font-size: 14px; margin-bottom: 20px; }
+        label { display: block; text-align: left; margin-top: 15px; font-weight: bold; color: #555; }
+        input, select { width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #ddd; border-radius: 10px; font-size: 16px; box-sizing: border-box; }
+        .btn { background: var(--rosa); color: white; border: none; padding: 16px; width: 100%; border-radius: 12px; font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 25px; transition: 0.3s; }
+        .btn:hover { background: #e06ba8; }
+        #msg { margin-top: 15px; font-weight: bold; color: var(--azul); display: none; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="header"><img src="image_b2573b.jpg" class="logo"></div>
+    <div class="content">
+        <h1 style="color: var(--rosa); margin: 0;">Uñas Garcia</h1>
+        <div class="info-box">
+            📍 <b>Ubicación:</b> García, Calle 123<br>
+            ⏰ <b>Horario:</b> Lun - Vie | Turnos cada 2:30h
+        </div>
+
+        <form id="formCita">
+            <label>Nombre Completo:</label>
+            <input type="text" name="Nombre" placeholder="Tu nombre" required>
+
+            <label>Fecha (Lunes a Viernes):</label>
+            <input type="date" id="fecha" name="Fecha" required>
+
+            <label>Hora:</label>
+            <select name="Hora" required>
+                <option value="">-- Selecciona horario --</option>
+                <option value="08:00 AM">08:00 AM</option>
+                <option value="10:30 AM">10:30 AM</option>
+                <option value="01:00 PM">01:00 PM</option>
+                <option value="03:30 PM">03:30 PM</option>
+                <option value="06:00 PM">06:00 PM</option>
+            </select>
+
+            <label>Tipo de Uña:</label>
+            <select name="Tipo_Uña" required>
+                <option value="Uñas Acrílicas">Uñas Acrílicas</option>
+                <option value="Uñas de Gel">Uñas de Gel</option>
+                <option value="Uñas de PolyGel">Uñas de PolyGel</option>
+                <option value="Uñas de Porcelana">Uñas de Porcelana</option>
+                <option value="Uñas de Fibra de Vidrio">Uñas de Fibra de Vidrio</option>
+                <option value="Uñas Solares">Uñas Solares</option>
+                <option value="Pedrería/Otros">Pedrería/Otros</option>
+            </select>
+
+            <label>Largo:</label>
+            <select name="Largo_Uña" required>
+                <option value="Cortas">Cortas</option>
+                <option value="Medianas">Medianas</option>
+                <option value="Largas">Largas</option>
+                <option value="Extra Largas">Extra Largas</option>
+            </select>
+
+            <button type="submit" class="btn" id="btn">Agendar Cita ✨</button>
+        </form>
+        <div id="msg">¡Cita registrada en el Excel! ✅</div>
+    </div>
+</div>
+
+<script>
+    // PEGA AQUÍ TU URL DE GOOGLE APPS SCRIPT
+    const scriptURL = 'TU_URL_DE_APPS_SCRIPT_AQUI'; 
+    const form = document.getElementById('formCita');
+
+    // No permitir fines de semana
+    document.getElementById('fecha').addEventListener('input', function() {
+        const day = new Date(this.value + 'T00:00:00').getUTCDay();
+        if([0,6].includes(day)) { alert('Solo atendemos de Lunes a Viernes'); this.value = ''; }
+    });
+
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+        const btn = document.getElementById('btn');
+        btn.disabled = true;
+        btn.innerText = "Guardando...";
+
+        fetch(scriptURL, { method: 'POST', body: new FormData(form)})
+            .then(res => {
+                document.getElementById('msg').style.display = 'block';
+                form.reset();
+                btn.innerText = "Cita Agendada";
+            })
+            .catch(err => { alert('Error al guardar'); btn.disabled = false; });
+    });
+</script>
+</body>
+</html>
